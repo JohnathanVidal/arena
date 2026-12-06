@@ -75,7 +75,18 @@ export function boxRes(ja,jb,ko){const v=ja.map((x,i)=>Math.sign(x-jb[i])),A=v.f
 // Fútbol: copa = sin empates (penales); liga = 3/1/0
 export function fbRes(ga,gb,pen,cup){if(cup){const w=ga>gb?'a':gb>ga?'b':pen;return w?{w,pa:w=='a'?3:0,pb:w=='b'?3:0}:null}
  return{w:ga>gb?'a':gb>ga?'b':'',pa:ga>gb?3:ga==gb?1:0,pb:gb>ga?3:ga==gb?1:0}}
-export function fixtures(ids,legs){const f=[];for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){f.push({a:ids[i],b:ids[j]});if(legs==2)f.push({a:ids[j],b:ids[i]})}return sh(f)}
+// Calendario de liga por jornadas (método del círculo): cada equipo juega una vez por jornada. Con 'ida y vuelta', la vuelta repite las jornadas con la localía invertida.
+export function sched(ids,legs){const a=ids.slice();if(a.length%2)a.push(null);const n=a.length,R=[];
+ for(let r=0;r<n-1;r++){const p=[];for(let i=0;i<n/2;i++){let x=a[i],y=a[n-1-i];if(!x||!y)continue;if(i==0&&r%2)[x,y]=[y,x];p.push({a:x,b:y,r:r+1})}R.push(p);a.splice(1,0,a.pop())}
+ const f=R.flat();if(legs==2)R.forEach(p=>p.forEach(m=>f.push({a:m.b,b:m.a,r:m.r+n-1})));return f}
+export const fixtures=(ids,legs)=>sched(sh(ids),legs);
+// Ligas antiguas (partidos en orden aleatorio, sin jornada): asigna cada partido a su jornada y reordena; los resultados ya jugados se conservan. Devuelve true si cambió algo.
+export function jorn(s,lg){if(!lg||lg.fx.every(m=>m.r!=null))return false;const ids=s.fighters.map(f=>f.id),ix=id=>ids.indexOf(id),g=sched(ids,s.legs==2?2:1);
+ lg.fx.forEach(m=>{const c=g.filter(x=>(x.a==m.a&&x.b==m.b)||(x.a==m.b&&x.b==m.a)).sort((x,y)=>x.r-y.r);m.r=c.length?(ix(m.a)<ix(m.b)||c.length<2?c[0].r:c[1].r):1});
+ lg.fx.sort((x,y)=>x.r-y.r||(x.n||1e9)-(y.n||1e9));return true}
+// Último partido jugado de una lista (por marca de tiempo; en datos antiguos sin marca, por temporada y número de partido)
+export function lastOf(s,ms){const sn=new Map();s.seasons.forEach(q=>[...(q.lg?q.lg.fx:[]),...Object.values(q.evs||{}).flatMap(e=>(e.bracket||[]).flat())].forEach(m=>sn.set(m,q.n)));
+ let b=null,bk=-1;ms.forEach(m=>{const k=m.t||(sn.get(m)||0)*1e5+(m.n||0);if(k>bk){bk=k;b=m}});return b}
 // Encadena fases automáticas: boxeo -> torneo de los 16 al cerrar las categorías; fútbol -> copa con los 8 mejores al cerrar la liga
 export function chk(s){const q=last(s);
  if(ty(s)=='boxing'&&q.evs){const cs=CATS.filter(c=>q.evs[c]);if(cs.length&&cs.every(c=>q.evs[c].champ)&&!q.evs.f16){const rk=rows(s,scopeM(s,'all')).filter(r=>cs.includes(r.f.cat)).slice(0,16).map(r=>r.f.id);if(rk.length>1)q.evs.f16=mkEv(rk)}}

@@ -57,7 +57,9 @@ Al crear una serie eliges: 🥋 **Artes Marciales** (rounds), 🥊 **Boxeo** (5 
 
 ## Si GitHub Pages no muestra los cambios
 - Pages tarda 1–10 min en publicar y el navegador cachea los módulos JS: espera a que el despliegue termine (pestaña *Actions*) y recarga con `Ctrl+Shift+R`.
-- Cada cambio de código debería subir el número de versión (`?v=5` en `index.html` y en los `import` de `js/*.js`) para forzar la descarga. La versión cargada se ve junto a tu nombre, arriba a la derecha (`· v5`).
+- Cada cambio de código debería subir el número de versión (`?v=6` en `index.html` y en los `import` de `js/*.js`) para forzar la descarga. La versión cargada se ve junto a tu nombre, arriba a la derecha (`· v6`).
 - Verifica que `index.html` y la carpeta `js/` estén en la **raíz** del repo (o en la carpeta que Pages publica), no dentro de una subcarpeta `arena-app/`.
 
 **Escudos de fútbol (v5):** sube un PNG con fondo transparente; se muestra completo, a color y sin recorte redondo (máx. 400×400, conserva la transparencia).
+
+**v6:** (1) Todas las tablas de boxeo y fútbol muestran ▲/▼/– según el movimiento tras el último partido jugado (igual que artes marciales). (2) La liga de fútbol se juega por **jornadas** (cada equipo juega una vez por jornada; la vuelta repite las jornadas con la localía invertida). Las ligas ya iniciadas se reordenan por jornadas al abrirlas, conservando los resultados.

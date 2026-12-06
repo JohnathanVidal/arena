@@ -1,7 +1,7 @@
 // Punto de entrada: control de sesión, carga de datos, migración y arranque de la UI.
-import { onUser, loginGoogle, logout, friendlyAuthError } from './auth.js?v=5';
-import { loadAll, resetSnapshot, setReporter, sync, readLocal, wasMigrated, markMigrated } from './db.js?v=5';
-import { setData, getData, setUser, render, resetView, status } from './ui.js?v=5';
+import { onUser, loginGoogle, logout, friendlyAuthError } from './auth.js?v=6';
+import { loadAll, resetSnapshot, setReporter, sync, readLocal, wasMigrated, markMigrated } from './db.js?v=6';
+import { setData, getData, setUser, render, resetView, status } from './ui.js?v=6';
 
 const $ = id => document.getElementById(id);
 const show = w => ['login', 'loader', 'app'].forEach(k => { $(k).hidden = k !== w; });
