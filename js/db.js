@@ -1,8 +1,8 @@
 // Persistencia en Firestore: users/{uid}/series/{id} y users/{uid}/trash/{id}.
 // save() de la UI llama a sync(): compara contra lo ya guardado y escribe/borra solo lo que cambió.
 import { collection, doc, getDocs, setDoc, deleteDoc } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
-import { db } from './firebase-config.js?v=3';
-import { ensureCloudImages } from './cloudinary.js?v=3';
+import { db } from './firebase-config.js?v=4';
+import { ensureCloudImages } from './cloudinary.js?v=4';
 
 let uid = null, report = () => {}, chain = Promise.resolve();
 const snap = { series: new Map(), trash: new Map() };   // id -> JSON guardado
@@ -10,8 +10,8 @@ export const setReporter = f => { report = f; };
 export function resetSnapshot() { snap.series.clear(); snap.trash.clear(); uid = null; }
 
 // Firestore no admite arrays dentro de arrays: cada ronda del cuadro se guarda como {m:[...]}.
-const toDoc = x => { const o = JSON.parse(JSON.stringify(x)); o.seasons.forEach(q => { if (q.bracket) q.bracket = q.bracket.map(r => ({ m: r })); }); return o; };
-const fromDoc = o => { o.seasons.forEach(q => { if (q.bracket) q.bracket = q.bracket.map(r => r.m); }); return o; };
+const toDoc = x => { const o = JSON.parse(JSON.stringify(x)); o.seasons.forEach(q => [q, ...Object.values(q.evs || {})].forEach(e => { if (e.bracket) e.bracket = e.bracket.map(r => ({ m: r })); })); return o; };
+const fromDoc = o => { o.seasons.forEach(q => [q, ...Object.values(q.evs || {})].forEach(e => { if (e.bracket) e.bracket = e.bracket.map(r => r.m); })); return o; };
 
 export async function loadAll(u) {
   uid = u; const out = { series: [], trash: [] };

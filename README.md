@@ -47,6 +47,9 @@ firebase deploy --only hosting
 - En **Peleadores** (antes de iniciar la temporada) pulsa **Importar desde Excel** (.xlsx/.xls/.csv). Columnas: `Personaje | Arte marcial / Estilo | País | Resumen breve`. Se omiten nombres repetidos y los países no reconocidos quedan sin bandera.
 - Cada peleador tiene un desplegable de **País** (todos los países del mundo) que se filtra al escribir; "Desconocido" no muestra bandera. Banderas de flagsapi.com, guardadas como código ISO (`JP`, `US`…).
 
+## Tipos de serie (v4)
+Al crear una serie eliges: 🥋 **Artes Marciales** (rounds), 🥊 **Boxeo** (5 categorías Bitweight…Gigaweight, puntos por KO/decisión, Torneo de los 16 con la tabla global) o ⚽ **Fútbol** (Liga ida / ida y vuelta + Copa de los 8 mejores, o solo Copa). El tipo se guarda en `type` (`martial` | `boxing` | `football`); las series antiguas sin `type` son de artes marciales.
+
 ## Migración y copias
 - Al iniciar sesión, si hay datos antiguos en `localStorage` aparece un aviso para migrarlos (solo si aceptas; las fotos en base64 se suben a Cloudinary). Después localStorage ya no se usa.
 - Si los datos viven en otro dominio (p. ej. la versión anterior), usa allí **Exportar todo / Exportar serie** y aquí **Copia de seguridad → Importar datos**.
@@ -54,5 +57,5 @@ firebase deploy --only hosting
 
 ## Si GitHub Pages no muestra los cambios
 - Pages tarda 1–10 min en publicar y el navegador cachea los módulos JS: espera a que el despliegue termine (pestaña *Actions*) y recarga con `Ctrl+Shift+R`.
-- Cada cambio de código debería subir el número de versión (`?v=3` en `index.html` y en los `import` de `js/*.js`) para forzar la descarga. La versión cargada se ve junto a tu nombre, arriba a la derecha (`· v3`).
+- Cada cambio de código debería subir el número de versión (`?v=4` en `index.html` y en los `import` de `js/*.js`) para forzar la descarga. La versión cargada se ve junto a tu nombre, arriba a la derecha (`· v4`).
 - Verifica que `index.html` y la carpeta `js/` estén en la **raíz** del repo (o en la carpeta que Pages publica), no dentro de una subcarpeta `arena-app/`.
