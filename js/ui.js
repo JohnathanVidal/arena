@@ -1,10 +1,10 @@
 // Renderizado y eventos de la app (vistas, acciones, listeners). El estado vive aquí; la persistencia en db.js.
-import {last,fm,need,nextMatch,rname,stats,lastMain,podium,sh,needDraw,pct,rankMap,fstats,topOp,champOf,build,ty,CATS,mkEv,rows,seasonM,scopeM,rankX,seed,boxRes,fbRes,fixtures,chk,adv,holders,tt,cupPod,fstatsX} from './tournament.js?v=4';
-import {sync} from './db.js?v=4';
-import {COUNTRIES,countryName,norm} from './countries.js?v=4';
-import {parsePeople} from './excel.js?v=4';
-import {uploadFighterImage} from './cloudinary.js?v=4';
-import {logout as signOutUser} from './auth.js?v=4';
+import {last,fm,need,nextMatch,rname,stats,lastMain,podium,sh,needDraw,pct,rankMap,fstats,topOp,champOf,build,ty,CATS,mkEv,rows,seasonM,scopeM,rankX,seed,boxRes,fbRes,fixtures,chk,adv,holders,tt,cupPod,fstatsX} from './tournament.js?v=5';
+import {sync} from './db.js?v=5';
+import {COUNTRIES,countryName,norm} from './countries.js?v=5';
+import {parsePeople} from './excel.js?v=5';
+import {uploadFighterImage,uploadShieldImage} from './cloudinary.js?v=5';
+import {logout as signOutUser} from './auth.js?v=5';
 let S={series:[],trash:[]},USER={name:''};export const setData=d=>{S=d};export const getData=()=>S;export const setUser=u=>{USER=u};
 const save=()=>sync(()=>S).then(ch=>{if(ch)render()});
 // Banderas (flagsapi.com); si una bandera no carga se quita sola. Sin país = sin bandera.
@@ -30,7 +30,7 @@ function hist(s){if(!isM(s))return histX(s);const ps=s.seasons.filter(q=>q.brack
 <div class="card"><h3>Llaves</h3>${bracket(s,q)}</div><div class="card"><h3>Tabla final</h3>${histTable(s,q)}</div>`}
 // ---------- Estadísticas de peleadores, comparador y papelera ----------
 const rs=p=>p.res.slice().sort((a,b)=>a.k-b.k).map(x=>`<span style='color:${x.dr?'#8a94b2':x.win?'#3ddc84':'#ff4d4d'}'>${x.t}</span>`).join(' · ');
-function opc(s,p,t){const f=fm(s,p.id);return f?`<div class='card row' data-act='stat' data-id='${f.id}' style='cursor:pointer'>${av(f,'md',1)}<div>${t?`<div class='mut'>${t}</div>`:''}<div class='fn' style='font-size:24px'>${flag(f)}${esc(f.name)}</div><div>${p.w}-${p.l} en ${p.res.length} pelea(s) · ${rs(p)}</div></div></div>`:''}
+function opc(s,p,t){const f=fm(s,p.id);return f?`<div class='card row' data-act='stat' data-id='${f.id}' style='cursor:pointer'>${ty(s)=='football'?shield(f,'md'):av(f,'md',1)}<div>${t?`<div class='mut'>${t}</div>`:''}<div class='fn' style='font-size:24px'>${flag(f)}${esc(f.name)}</div><div>${p.w}-${p.l} en ${p.res.length} pelea(s) · ${rs(p)}</div></div></div>`:''}
 const ring=(w,l)=>{const p=w+l?100*w/(w+l):0;return `<div class='ring' style='background:${w+l?`conic-gradient(#3ddc84 0 ${p}%,#ff4d4d 0)`:'#2a3350'}'><i><b>${w+l?Math.round(p)+'%':'–'}</b></i></div>`};
 function detail(s,f,X,RK){const bw=topOp(X.op,'w','kw'),bl=topOp(X.op,'l','kl'),ops=Object.values(X.op).filter(p=>fm(s,p.id)).sort((a,b)=>(b.w+b.l)-(a.w+a.l)||Math.max(b.kw,b.kl)-Math.max(a.kw,a.kl));
  return `<div class='row'>${av(f,'md',1)}<div><h2 style='margin:0'>${flag(f)}${esc(f.name)}</h2><div class='sty fn'>${esc(f.style||'Sin estilo')}</div><div class='mut'>Posición en la tabla general: <b>${RK[f.id]}</b></div></div></div>
@@ -74,7 +74,7 @@ function tourney(s){if(!isM(s))return tourneyX(s);const se=last(s);
  if(!se.bracket){const n=s.fighters.length,ok=n>=3&&s.fighters.every(f=>f.name);let P=1;while(P*2<=n)P*=2;return `<div class="card"><h3>Temporada ${se.n}</h3><p>${ok?(n>P?`${n} peleadores: ${n-P} play-off(s) entre los ${2*(n-P)} peor ubicados en la tabla general; cuadro principal de ${P} (la primera ronda se sortea al terminar los play-offs).`:`Cuadro de ${P} con emparejamiento aleatorio.`):'Necesitas al menos 3 peleadores, todos con nombre.'}</p><button data-act="start" ${ok?'':'disabled'}>Iniciar torneo</button></div>`}
  if(V.fight)return fight(s,se);const nm=nextMatch(se),c=se.champ&&fm(s,se.champ);
  return (c?`<div class="card champ"><div class="crown">👑</div>${av(c,'',1)}<h2>${flag(c)}${esc(c.name)}</h2><p>Campeón de la temporada ${se.n}</p><button data-act="seq">Crear secuela</button></div>`:needDraw(se)?`<button data-act="draw" style="margin-bottom:12px" ${V.rv!=null?'disabled':''}>🎲 Sortear primera ronda</button>`:`<button data-act="go" style="margin-bottom:12px" ${V.rv!=null?'disabled':''}>Siguiente pelea</button>`)+bracket(s,se)}
-function bracket(s,se){const T=se.bracket.length;return `<div class="br">${se.bracket.map((rd,r)=>`<div class="col"><h4>${rname(r,se)}</h4>${rd.map((m,mi)=>`<div class="m ${V.rv!=null&&se.po&&r==1&&mi==V.rv-1?'new':''}">${[['a','sa'],['b','sb']].map(([k,sc])=>{const f=V.rv!=null&&se.po&&r==1&&mi>=V.rv?null:fm(s,m[k]);return `<div class="${m.w&&m.w==m[k]?'w':''}">${f?av(f,'sm'):''}<span class="n">${f?flag(f)+esc(f.name):'—'}</span><span>${m.w?m[sc]:''}</span></div>`}).join('')}</div>`).join('')}</div>`).join('')}</div>`}
+function bracket(s,se){const T=se.bracket.length;return `<div class="br">${se.bracket.map((rd,r)=>`<div class="col"><h4>${rname(r,se)}</h4>${rd.map((m,mi)=>`<div class="m ${V.rv!=null&&se.po&&r==1&&mi==V.rv-1?'new':''}">${[['a','sa'],['b','sb']].map(([k,sc])=>{const f=V.rv!=null&&se.po&&r==1&&mi>=V.rv?null:fm(s,m[k]);return `<div class="${m.w&&m.w==m[k]?'w':''}">${f?(ty(s)=='football'?shield(f,'sm'):av(f,'sm')):''}<span class="n">${f?flag(f)+esc(f.name):'—'}</span><span>${m.w?m[sc]:''}</span></div>`}).join('')}</div>`).join('')}</div>`).join('')}</div>`}
 function fight(s,se){const RK=rankMap(s,se),m=se.bracket[V.fight.r][V.fight.i],A=fm(s,m.a),B=fm(s,m.b),n=need(s);
  const side=(f,k)=>`<div class="side ${V.sel==k?'win':''}" data-act="pick" data-k="${k}"><div class="pw">${av(f,'xl')}<span class="pos" data-act="stat" data-id="${f.id}" title="Ver estadísticas">${RK[f.id]}</span></div><span class="fn">${flag(f)}${esc(f.name)}</span></div>`;
  const pn=f=>`<div class="card"><div class="fn sty">${esc(f.style||'Sin estilo')}</div><p>${esc(f.desc||'Sin descripción.')}</p></div>`;
@@ -82,7 +82,7 @@ function fight(s,se){const RK=rankMap(s,se),m=se.bracket[V.fight.r][V.fight.i],A
 <div class="stage" key="${V.fight.r}-${V.fight.i}">${side(A,'a')}<div class="vs">VS</div>${side(B,'b')}</div>
 ${V.sel?`<div class="info"><div><h4>${esc(A.name)}</h4>${pn(A)}</div><div><h4>${esc(B.name)}</h4>${pn(B)}</div></div>
 <div class="card row"><span>Rounds del perdedor:</span>${Array.from({length:n},(_,i)=>`<button class="${V.low==i?'':'g'}" data-act="low" data-n="${i}">${i}</button>`).join('')}<button data-act="ok" style="margin-left:auto">Confirmar ganador</button></div>`:'<p class="mut" style="text-align:center">Toca a quien gana la pelea.</p>'}`}
-export function render(){MED=V.page=='s'&&V.tab!='f'&&V.tab!='h'?podium(cur()):{};let h;if(V.page=='home')h=home();else h=ser();$('#app').innerHTML=`<header><h1 data-act="home">Arena</h1><span class="mut who">${esc(USER.name)} · v4</span><button class="g" data-act="logout">Salir</button></header>`+h+(V.stat&&V.page=='s'&&cur()?modal(cur()):'');
+export function render(){MED=V.page=='s'&&V.tab!='f'&&V.tab!='h'?podium(cur()):{};let h;if(V.page=='home')h=home();else h=ser();$('#app').innerHTML=`<header><h1 data-act="home">Arena</h1><span class="mut who">${esc(USER.name)} · v5</span><button class="g" data-act="logout">Salir</button></header>`+h+(V.stat&&V.page=='s'&&cur()?modal(cur()):'');
  // Tabla de temporada: añadir columnas de rounds
  }
 function tables(s){if(!isM(s))return tablesX(s);const se=last(s),ch=champOf(s),st=stats(s,se);
@@ -146,7 +146,7 @@ document.addEventListener('change',e=>{const t=e.target,s=V.sid&&cur();
  else if(t.dataset.fv){(V.fv=V.fv||{})[t.dataset.fv]=t.value}
  else if(t.dataset.f){fm(s,t.dataset.id)[t.dataset.f]=t.value;save()}
  else if(t.dataset.s){s[t.dataset.s]=t.dataset.s=='rounds'?+t.value:t.value;save()}
- else if(t.dataset.xls&&t.files[0]){importXls(s,t.files[0]);t.value=''}else if(t.dataset.imp&&t.files[0]){const r=new FileReader();r.onload=()=>{$('#bk').value=r.result};r.readAsText(t.files[0])}else if(t.dataset.img&&t.files[0]){const f=fm(s,t.dataset.img);status('saving','Subiendo imagen…');uploadFighterImage(t.files[0]).then(u=>{f.img=u;save();render()}).catch(e=>status('error',e.message))}});
+ else if(t.dataset.xls&&t.files[0]){importXls(s,t.files[0]);t.value=''}else if(t.dataset.imp&&t.files[0]){const r=new FileReader();r.onload=()=>{$('#bk').value=r.result};r.readAsText(t.files[0])}else if(t.dataset.img&&t.files[0]){const f=fm(s,t.dataset.img);status('saving','Subiendo imagen…');(ty(s)=='football'?uploadShieldImage:uploadFighterImage)(t.files[0]).then(u=>{f.img=u;save();render()}).catch(e=>status('error',e.message))}});
 
 // ---- Importar peleadores desde Excel (omite nombres repetidos; país desconocido = sin bandera) ----
 async function importXls(s,file){if(last(s).bracket){alert('La temporada ya empezó: importa peleadores antes de iniciar el torneo (o crea una secuela).');return}status('saving','Leyendo Excel…');
@@ -177,7 +177,9 @@ function bdg(s,id){const H=holders(s),o=[];
  else{if(H.league==id)o.push("<span class='bx lg'>🏆 Campeón de Liga</span>");if(H.cup==id)o.push(`<span class='bx cup'>🏅 Campeón de Copa de ${esc(s.name)}</span>`)}
  return o.join('')}
 // Escudo con las estrellas de copa acumuladas
-const eq=(s,f,c='')=>{const n=holders(s).stars[f.id]||0;return `<span class='stw'>${av(f,c)}${n?`<span class='stars'>${'⭐'.repeat(n)}</span>`:''}</span>`};
+// Escudo completo (sin recorte redondo, a color) con estrellas de copa y medalla del podio anterior
+const shield=(f,c='')=>f&&f.img?`<img class='shd ${c}' src='${f.img}' alt='${esc(f.name)}'>`:`<div class='shd ph ${c}'>${esc((f&&f.name||'?')[0]).toUpperCase()}</div>`;
+const eq=(s,f,c='')=>{const n=holders(s).stars[f.id]||0,m=MED[f.id];return `<span class='stw'>${shield(f,c)}${n?`<span class='stars'>${'⭐'.repeat(n)}</span>`:''}${m?`<span class='medal'>${{gold:'🥇',silver:'🥈',bronze:'🥉'}[m]}</span>`:''}</span>`};
 const bxAv=(f,c)=>`<div class='av ${c}'>${esc((f.name||'?')[0]).toUpperCase()}</div>`;
 const pic=(s,f,c)=>ty(s)=='boxing'?bxAv(f,c):eq(s,f,c);
 const nameX=(s,f)=>`${ty(s)=='football'?eq(s,f,'sm')+' ':''}${flag(f)}${esc(f.name||'—')} ${bdg(s,f.id)}`;
@@ -189,7 +191,7 @@ function seriesCard(s){const c=isM(s)?champOf(s):(ty(s)=='boxing'?holders(s).wor
  return `<div class="card row"><div style="flex:1"><h3 style="margin:0">${ICON[ty(s)]} ${esc(s.name)}</h3><span class="mut">${s.fighters.length} ${u} · Temporada ${s.seasons.length}</span> ${c?`<span class="badge">👑 ${esc(fm(s,c)?.name)}</span>`:''}</div><button data-act="open" data-id="${s.id}">Abrir</button><button class="g" data-act="delS" data-id="${s.id}">Papelera</button></div>`}
 function fightersX(s){const bx=ty(s)=='boxing',lock=started(s);
  return `<div class='card row'><label>Nombre <input data-s='name' value='${esc(s.name)}'></label></div>
-${s.fighters.map(f=>`<div class='card frow'><label style='cursor:pointer'>${bx?bxAv(f,''):av(f)}${bx?'':`<input type='file' accept='image/*' hidden data-img='${f.id}'>`}</label><div class='f'><input data-f='name' data-id='${f.id}' placeholder='${bx?'Nombre del boxeador':'Nombre del equipo'}' value='${esc(f.name)}'>${bx?`<div class='cb'>${flag(f)}<input class='cb-in' data-id='${f.id}' placeholder='País (escribe para filtrar)' value='${esc(countryName(f.country))}' autocomplete='off'><div class='cb-list' hidden></div></div><select data-f='cat' data-id='${f.id}'><option value=''>Categoría…</option>${CATS.map(c=>`<option ${f.cat==c?'selected':''}>${c}</option>`).join('')}</select>`:''}${lock?'':`<button class='g' data-act='delF' data-id='${f.id}'>Quitar</button>`}</div></div>`).join('')}
+${s.fighters.map(f=>`<div class='card frow'><label style='cursor:pointer'>${bx?bxAv(f,''):shield(f)}${bx?'':`<input type='file' accept='image/*' hidden data-img='${f.id}'>`}</label><div class='f'><input data-f='name' data-id='${f.id}' placeholder='${bx?'Nombre del boxeador':'Nombre del equipo'}' value='${esc(f.name)}'>${bx?`<div class='cb'>${flag(f)}<input class='cb-in' data-id='${f.id}' placeholder='País (escribe para filtrar)' value='${esc(countryName(f.country))}' autocomplete='off'><div class='cb-list' hidden></div></div><select data-f='cat' data-id='${f.id}'><option value=''>Categoría…</option>${CATS.map(c=>`<option ${f.cat==c?'selected':''}>${c}</option>`).join('')}</select>`:''}${lock?'':`<button class='g' data-act='delF' data-id='${f.id}'>Quitar</button>`}</div></div>`).join('')}
 ${lock?'<p class="mut">La temporada ya empezó: puedes editar datos, no la cantidad.</p>':`<div class='row'><button data-act='addF' data-n='1'>+ ${bx?'Boxeador':'Equipo'}</button><button class='g' data-act='addF' data-n='4'>+4</button><span class='mut'>${s.fighters.length}${bx?' · mínimo 2 por categoría para que juegue':' · mínimo 2'}</span></div>`}`}
 function tourneyX(s){const q=last(s),bx=ty(s)=='boxing',ks=evKeys(s);
  if(!ks.length){const n=s.fighters.length,ok=s.fighters.every(f=>f.name)&&(bx?s.fighters.every(f=>f.cat)&&CATS.some(c=>s.fighters.filter(f=>f.cat==c).length>1):n>1);

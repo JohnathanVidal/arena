@@ -63,3 +63,10 @@ table{width:100%;border-collapse:collapse}th,td{padding:8px;border-bottom:1px so
 .card.wc{border-color:var(--gold);box-shadow:0 0 40px #ffc61a66}.card.wc .crown{font-size:96px;filter:drop-shadow(0 0 18px #ffc61a)}
 .stw{position:relative;display:inline-block;line-height:0}.stars{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);font-size:14px;line-height:1;white-space:nowrap;filter:drop-shadow(0 1px 2px #000)}
 .jg{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px 10px;align-items:center;margin:10px 0}.jg input{text-align:center}
+
+/* Escudos de fútbol: imagen completa, a color y sin forma redonda (PNG transparente) */
+.shd{width:64px;height:64px;object-fit:contain;flex:none;display:block;filter:drop-shadow(0 3px 8px #000a)}
+.shd.sm{width:30px;height:30px;filter:none}.shd.md{width:84px;height:84px}.shd.xl{width:min(34vw,240px);height:min(34vw,240px)}
+.shd.ph{display:grid;place-items:center;background:var(--steel);border:3px solid var(--line);border-radius:10px 10px 50% 50%;font:italic 900 26px 'Barlow Condensed',Impact,sans-serif;color:var(--mut);filter:none}
+.shd.ph.sm{font-size:14px;border-width:2px}.shd.ph.xl{font-size:64px}
+.medal{position:absolute;top:-4px;left:-6px;font-size:20px;line-height:1}
