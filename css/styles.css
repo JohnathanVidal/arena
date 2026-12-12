@@ -65,8 +65,19 @@ table{width:100%;border-collapse:collapse}th,td{padding:8px;border-bottom:1px so
 .jg{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px 10px;align-items:center;margin:10px 0}.jg input{text-align:center}
 
 /* Escudos de fútbol: imagen completa, a color y sin forma redonda (PNG transparente) */
-.shd{width:64px;height:64px;object-fit:contain;flex:none;display:block;filter:drop-shadow(0 3px 8px #000a)}
-.shd.sm{width:30px;height:30px;filter:none}.shd.md{width:84px;height:84px}.shd.xl{width:min(34vw,240px);height:min(34vw,240px)}
+.shd{width:64px;height:64px;flex:none;display:block;filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 4px 6px #000a)}
+.shd.sm{width:30px;height:30px;filter:drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff) drop-shadow(0 1px 2px #000a)}.shd.md{width:84px;height:84px}.shd.xl{width:min(34vw,240px);height:min(34vw,240px)}
 .shd.ph{display:grid;place-items:center;background:var(--steel);border:3px solid var(--line);border-radius:10px 10px 50% 50%;font:italic 900 26px 'Barlow Condensed',Impact,sans-serif;color:var(--mut);filter:none}
 .shd.ph.sm{font-size:14px;border-width:2px}.shd.ph.xl{font-size:64px}
 .medal{position:absolute;top:-4px;left:-6px;font-size:20px;line-height:1}
+
+/* v7: estrella de Liga (encima del escudo), trofeo de Copa, zonas de tabla y recorte de escudos */
+.star1{position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-size:20px;line-height:1;filter:drop-shadow(0 1px 2px #000)}
+.cupi{position:absolute;bottom:-8px;right:-10px;font-size:20px;line-height:1;filter:drop-shadow(0 1px 2px #000)}
+.shd.sm~.star1{top:-9px;font-size:12px}.shd.sm~.cupi{bottom:-5px;right:-7px;font-size:12px}.shd.xl~.star1{top:-22px;font-size:34px}.shd.xl~.cupi{font-size:34px}
+tr.zg td{background:#3ddc8422}tr.zg td:first-child{box-shadow:inset 3px 0 #3ddc84}
+tr.zy td{background:#ffc61a22}tr.zy td:first-child{box-shadow:inset 3px 0 #ffc61a}
+tr.zr td{background:#ff4d4d22}tr.zr td:first-child{box-shadow:inset 3px 0 #ff4d4d}
+.leg{margin:8px 0 0;font-size:14px}.fz{color:#3ddc84}
+.crop canvas{display:block;width:min(320px,100%);aspect-ratio:1;margin:12px auto;border:1px solid var(--line);border-radius:6px;touch-action:none;cursor:grab;background:repeating-conic-gradient(#2a3350 0 25%,#1a2036 0 50%) 0 0/20px 20px}
+.crop input[type=range]{flex:1;width:auto;padding:0}

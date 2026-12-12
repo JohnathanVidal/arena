@@ -1,5 +1,5 @@
 // Lógica pura de torneos: llaves, play-offs, tablas, estadísticas, podio y comparador (sin DOM ni red).
-export const last=s=>s.seasons[s.seasons.length-1],fm=(s,id)=>s.fighters.find(f=>f.id===id);
+export const last=s=>s.seasons[s.seasons.length-1],fm=(s,id)=>s.fighters.find(f=>f.id===id)||xt(s).find(f=>f.id===id),xt=s=>s.seasons.flatMap(q=>q.rel?q.rel.ext:[]),uid=()=>Math.random().toString(36).slice(2,9);
 // ---------- Lógica de torneo (eliminación simple, potencias de 2) ----------
 export const need=s=>Math.ceil(s.rounds/2);
 export const isPow2=n=>n>=2&&(n&(n-1))===0;
@@ -34,10 +34,16 @@ export function fstats(s,id){if(ty(s)!='martial')return fstatsX(s,id);const o={f
  s.seasons.forEach(q=>(q.bracket||[]).forEach((rd,ri)=>rd.forEach((m,mi)=>{if(!m.w||(m.a!=id&&m.b!=id))return;
   const me=m.a==id,r=me?m.sa:m.sb,x=me?m.sb:m.sa,e=me?m.b:m.a,win=m.w==id,k=q.n*1e5+(m.n||ri*100+mi),po=q.po&&ri==0;
   o.f++;win?o.w++:o.l++;o.rw+=r;o.rl+=x;
-  const p=o.op[e]=o.op[e]||{id:e,w:0,l:0,kw:0,kl:0,res:[]};
+  const p=o.op[e]=o.op[e]||{id:e,w:0,l:0,kw:0,kl:0,rw:0,rl:0,mw:0,ml:0,res:[]};p.rw+=r;p.rl+=x;
   if(win){p.w++;p.kw=Math.max(p.kw,k)}else{p.l++;p.kl=Math.max(p.kl,k)}p.res.push({t:r+'-'+x+(po?'*':''),win,k})})));return o}
 // Más ganado / mayor rival: el de más veces; si hay empate, el más reciente
 export function topOp(op,k,kk){const a=Object.values(op).filter(p=>p[k]>0).sort((x,y)=>y[kk]-x[kk]);if(!a.length)return null;const mx=Math.max(...a.map(p=>p[k])),t=a.filter(p=>p[k]==mx);return t.length==1?t[0]:a[0]}
+// Víctima favorita / mayor rival (todos los deportes). p.rw/p.rl = rounds (o tarjetas / goles) a favor y en contra frente a ese rival; mw/ml = mayor goleada a favor / en contra.
+const by=(...f)=>(a,b)=>{for(const g of f){const d=g(a)-g(b);if(d)return d}return 0};
+// Artes marciales y boxeo -> Víctima: más victorias; empate: menos rounds en contra (ideal 0). Rival: más derrotas; empate: menos rounds a favor (más humillante).
+// Fútbol -> Víctima: más victorias; empate: mayor goleada y menos goles en contra. Rival: más derrotas; empate: mayor diferencia de goles en contra.
+export function victim(s,op){const fb=ty(s)=='football',a=Object.values(op).filter(p=>p.w>0).sort(fb?by(p=>-p.w,p=>-p.mw,p=>p.rl,p=>-p.kw):by(p=>-p.w,p=>p.rl,p=>-p.kw));return a[0]||null}
+export function rival(s,op){const fb=ty(s)=='football',a=Object.values(op).filter(p=>p.l>0).sort(fb?by(p=>-p.l,p=>-(p.rl-p.rw),p=>-p.ml,p=>-p.kl):by(p=>-p.l,p=>p.rw,p=>-p.kl));return a[0]||null}
 export const champOf=s=>{const x=[...s.seasons].reverse().find(q=>q.champ);return x&&x.champ};
 
 // ======== Boxeo y fútbol (type: 'boxing' | 'football'). Artes marciales = type ausente o 'martial' (sin cambios) ========
@@ -57,10 +63,10 @@ export const seasonM=(s,q,sc)=>ty(s)=='football'?(q.lg?q.lg.fx.filter(m=>m.done)
 export const scopeM=(s,sc)=>s.seasons.flatMap(q=>seasonM(s,q,sc));
 // Tabla genérica: p = puntos, gf/ga = a favor/en contra (goles o puntos de tarjetas), g = partidos, w/dr/l, ko
 export const cmpX=(a,b)=>b.p-a.p||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf;
-export function gst(s,ms){const o={};s.fighters.forEach(f=>o[f.id]={p:0,gf:0,ga:0,g:0,w:0,dr:0,l:0,ko:0});
+export function gst(s,ms,ext){const o={};s.fighters.concat(ext||[]).forEach(f=>o[f.id]={p:0,gf:0,ga:0,g:0,w:0,dr:0,l:0,ko:0});
  ms.forEach(m=>[['a','b'],['b','a']].forEach(([x,y])=>{const r=o[m[x]];if(!r)return;r.p+=m['p'+x];r.gf+=m['s'+x];r.ga+=m['s'+y];r.g++;
   if(!m.w)r.dr++;else if(m.w==m[x]){r.w++;if(m.k=='KO')r.ko++}else r.l++}));return o}
-export const rows=(s,ms)=>{const g=gst(s,ms);return s.fighters.map(f=>({f,...g[f.id]})).sort(cmpX)};
+export const rows=(s,ms,ids,ext,tb)=>{const g=gst(s,ms,ext);return s.fighters.concat(ext||[]).filter(f=>!ids||ids.includes(f.id)).map(f=>({f,...g[f.id]})).sort((a,b)=>cmpX(a,b)||(tb?tb.indexOf(a.f.id)-tb.indexOf(b.f.id):0))};
 export const seed=(s,ids,sc)=>{const g=gst(s,scopeM(s,sc)),r={};ids.forEach(i=>r[i]=Math.random());return ids.slice().sort((a,b)=>cmpX(g[a],g[b])||r[a]-r[b])};
 export function rankX(s,sc){const o={};rows(s,scopeM(s,sc)).forEach((r,i)=>o[r.f.id]=r.g?i+1:'–');return o}
 // Títulos vigentes (último campeón de cada título) y estrellas de copa acumuladas
@@ -85,20 +91,33 @@ export function jorn(s,lg){if(!lg||lg.fx.every(m=>m.r!=null))return false;const 
  lg.fx.forEach(m=>{const c=g.filter(x=>(x.a==m.a&&x.b==m.b)||(x.a==m.b&&x.b==m.a)).sort((x,y)=>x.r-y.r);m.r=c.length?(ix(m.a)<ix(m.b)||c.length<2?c[0].r:c[1].r):1});
  lg.fx.sort((x,y)=>x.r-y.r||(x.n||1e9)-(y.n||1e9));return true}
 // Último partido jugado de una lista (por marca de tiempo; en datos antiguos sin marca, por temporada y número de partido)
-export function lastOf(s,ms){const sn=new Map();s.seasons.forEach(q=>[...(q.lg?q.lg.fx:[]),...Object.values(q.evs||{}).flatMap(e=>(e.bracket||[]).flat())].forEach(m=>sn.set(m,q.n)));
+export function lastOf(s,ms){const sn=new Map();s.seasons.forEach(q=>[...lgAll(q),...Object.values(q.evs||{}).flatMap(e=>(e.bracket||[]).flat())].forEach(m=>sn.set(m,q.n)));
  let b=null,bk=-1;ms.forEach(m=>{const k=m.t||(sn.get(m)||0)*1e5+(m.n||0);if(k>bk){bk=k;b=m}});return b}
-// Encadena fases automáticas: boxeo -> torneo de los 16 al cerrar las categorías; fútbol -> copa con los 8 mejores al cerrar la liga
+// Liga v2: fase 1 (todos contra todos) -> 1-8 cuadrangulares de Liga (2 grupos al azar, 1º de cada grupo a la Final), 1-16 Copa (llaves directas), últimos 3 ascenso/descenso.
+// Todos los partidos de la liga (fase 1, cuadrangulares, final, ascenso/descenso)
+export const lgAll=q=>{const l=q.lg;return l?[...l.fx,...(l.gr||[]).flatMap(g=>g.fx),...(l.fin?[l.fin]:[]),...(q.rel&&q.rel.fx?q.rel.fx:[])]:[]};
+// Zonas de la tabla de la fase 1: L = clasifican a Liga (verde), C = hasta aquí juegan Copa (amarillo), R = últimos que juegan ascenso/descenso (rojo)
+export const zones=n=>{const R=Math.max(0,Math.min(3,n-8));return{L:Math.min(8,n),C:Math.min(16,n-R),R}};
+// Encadena fases automáticas: boxeo -> torneo de los 16 al cerrar las categorías; fútbol -> fases de la liga
 export function chk(s){const q=last(s);
  if(ty(s)=='boxing'&&q.evs){const cs=CATS.filter(c=>q.evs[c]);if(cs.length&&cs.every(c=>q.evs[c].champ)&&!q.evs.f16){const rk=rows(s,scopeM(s,'all')).filter(r=>cs.includes(r.f.cat)).slice(0,16).map(r=>r.f.id);if(rk.length>1)q.evs.f16=mkEv(rk)}}
- if(ty(s)=='football'&&q.lg&&!q.lg.champ&&q.lg.fx.every(m=>m.done)){const rk=rows(s,seasonM(s,q)).map(r=>r.f.id);q.lg.champ=rk[0];q.evs.cup=mkEv(rk.slice(0,8))}}
+ if(ty(s)=='football'&&q.lg){const l=q.lg;
+  if(!l.v){if(!l.champ&&l.fx.every(m=>m.done)){const rk=rows(s,seasonM(s,q)).map(r=>r.f.id);l.champ=rk[0];q.evs.cup=mkEv(rk.slice(0,8))}return}   // ligas antiguas: sin cambios
+  if(!l.p2&&l.fx.every(m=>m.done)){const rk=rows(s,seasonM(s,q)).map(r=>r.f.id),n=rk.length,z=zones(n);l.p2=1;l.rk=rk;
+   if(z.L>=4){const g=sh(rk.slice(0,z.L)),h=Math.ceil(g.length/2);l.gr=[g.slice(0,h),g.slice(h)].map(ids=>({ids,fx:fixtures(ids,s.legs)}))}else l.champ=rk[0];
+   q.evs.cup=mkEv(rk.slice(0,z.C));
+   if(z.R)q.rel={low:rk.slice(n-z.R),ext:Array.from({length:z.R},()=>({id:uid(),name:'',img:''})),fx:null}}
+  if(l.gr&&!l.fin&&l.gr.every(g=>g.fx.every(m=>m.done))){const top=g=>rows(s,g.fx,g.ids,null,l.rk)[0].f.id;l.fin={a:top(l.gr[0]),b:top(l.gr[1])}}
+  if(l.fin&&l.fin.done&&!l.champ)l.champ=l.fin.w;
+  if(q.rel&&q.rel.fx&&!q.rel.done&&q.rel.fx.every(m=>m.done))q.rel.done=true}}
 // Podio de una copa: campeón, subcampeón y mejor semifinalista
 export function cupPod(s,e){if(!e||!e.champ)return[];const fin=e.bracket[e.bracket.length-1][0],ru=fin.a==e.champ?fin.b:fin.a,g=gst(s,evM(e)),
  sf=(e.bracket[e.bracket.length-2]||[]).filter(m=>m.w).map(m=>m.a==m.w?m.b:m.a).filter(id=>g[id]).sort((a,b)=>cmpX(g[a],g[b]));return[e.champ,ru,sf[0]].filter(Boolean)}
 const podiumX=s=>{const q=s.seasons[s.seasons.length-2],o={};if(ty(s)=='football'&&q&&q.evs&&q.evs.cup)cupPod(s,q.evs.cup).forEach((id,i)=>o[id]=['gold','silver','bronze'][i]);return o};
 // Historial completo de un participante (todas las temporadas, play-offs y torneo de los 16 incluidos)
 export function fstatsX(s,id){const o={f:0,w:0,l:0,d:0,rw:0,rl:0,pts:0,ko:0,op:{}};
- s.seasons.forEach(q=>{const L=[...(q.lg?q.lg.fx.filter(m=>m.done).map(m=>[m,0]):[]),...Object.values(q.evs||{}).flatMap(e=>e.bracket.flatMap((rd,ri)=>rd.filter(m=>m.w).map(m=>[m,e.po&&ri==0])))];
+ s.seasons.forEach(q=>{const L=[...lgAll(q).filter(m=>m.done).map(m=>[m,0]),...Object.values(q.evs||{}).flatMap(e=>e.bracket.flatMap((rd,ri)=>rd.filter(m=>m.w).map(m=>[m,e.po&&ri==0])))];
   L.forEach(([m,po])=>{if(m.a!=id&&m.b!=id)return;const me=m.a==id?'a':'b',ot=me=='a'?'b':'a',r=m['s'+me],x=m['s'+ot],win=m.w==id,dr=!m.w,e=m[ot],k=q.n*1e5+(m.n||0);
    o.f++;o.rw+=r;o.rl+=x;o.pts+=m['p'+me];if(dr)o.d++;else if(win){o.w++;if(m.k=='KO')o.ko++}else o.l++;
-   const p=o.op[e]=o.op[e]||{id:e,w:0,l:0,kw:0,kl:0,res:[]};if(win){p.w++;p.kw=Math.max(p.kw,k)}else if(!dr){p.l++;p.kl=Math.max(p.kl,k)}
+   const p=o.op[e]=o.op[e]||{id:e,w:0,l:0,kw:0,kl:0,rw:0,rl:0,mw:0,ml:0,res:[]};p.rw+=r;p.rl+=x;if(win){p.w++;p.kw=Math.max(p.kw,k);p.mw=Math.max(p.mw,r-x)}else if(!dr){p.l++;p.kl=Math.max(p.kl,k);p.ml=Math.max(p.ml,x-r)}
    p.res.push({t:r+'-'+x+(po?'*':''),win,dr,k})})});return o}

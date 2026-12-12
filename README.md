@@ -57,9 +57,14 @@ Al crear una serie eliges: 🥋 **Artes Marciales** (rounds), 🥊 **Boxeo** (5 
 
 ## Si GitHub Pages no muestra los cambios
 - Pages tarda 1–10 min en publicar y el navegador cachea los módulos JS: espera a que el despliegue termine (pestaña *Actions*) y recarga con `Ctrl+Shift+R`.
-- Cada cambio de código debería subir el número de versión (`?v=6` en `index.html` y en los `import` de `js/*.js`) para forzar la descarga. La versión cargada se ve junto a tu nombre, arriba a la derecha (`· v6`).
+- Cada cambio de código debería subir el número de versión (`?v=7` en `index.html` y en los `import` de `js/*.js`) para forzar la descarga. La versión cargada se ve junto a tu nombre, arriba a la derecha (`· v7`).
 - Verifica que `index.html` y la carpeta `js/` estén en la **raíz** del repo (o en la carpeta que Pages publica), no dentro de una subcarpeta `arena-app/`.
 
 **Escudos de fútbol (v5):** sube un PNG con fondo transparente; se muestra completo, a color y sin recorte redondo (máx. 400×400, conserva la transparencia).
 
 **v6:** (1) Todas las tablas de boxeo y fútbol muestran ▲/▼/– según el movimiento tras el último partido jugado (igual que artes marciales). (2) La liga de fútbol se juega por **jornadas** (cada equipo juega una vez por jornada; la vuelta repite las jornadas con la localía invertida). Las ligas ya iniciadas se reordenan por jornadas al abrirlas, conservando los resultados.
+
+**v7:**
+1. **Escudos:** solo PNG/WebP con fondo transparente (se rechazan JPG y las imágenes con fondo). Se muestran como *sticker* (solo el escudo, con contorno blanco) y sin ajuste automático: al subirlo se abre un recorte manual (arrastrar + zoom, botón *Centrar*) y no se guarda si el escudo queda cortado. Se sube un PNG 400×400 transparente (`js/crop.js`).
+2. **Liga + Copa (fútbol, ligas nuevas):** fase 1 todos contra todos → 1-8 (verde) cuadrangulares de Liga (2 grupos al azar, el 1º de cada grupo a la Final; campeón = ⭐ encima del escudo + «Campeón de Liga»), 1-16 (amarillo) Copa en llaves directas (campeón = 🏆 + «Campeón de Copa»), últimos 3 (rojo) → **Ascenso/Descenso** con 3 equipos que ingresas a mano (todos contra todos: 3 primeros ascienden en verde, 3 últimos descienden en rojo). Las ligas ya iniciadas antes de v7 siguen con el formato anterior. Los partidos de grupos usan ida o ida y vuelta según la serie.
+3. **Víctima favorita / Mayor rival (todos los deportes):** *Artes marciales y boxeo* → víctima: más victorias, desempate menos rounds en contra; rival: más derrotas, desempate menos rounds a favor. *Fútbol* → víctima: más victorias, desempate mayor goleada y menos goles en contra; rival: más derrotas, desempate mayor diferencia de goles en contra.

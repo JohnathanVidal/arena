@@ -30,24 +30,8 @@ export async function uploadFighterImage(file) {
   try { return await upload(await resize(u)); } finally { URL.revokeObjectURL(u); }
 }
 
-// Escudos de equipos: se conserva la proporción y la transparencia (PNG, máx. 400x400), sin recorte circular.
-function fit(src) {
-  return new Promise((ok, no) => {
-    const im = new Image();
-    im.onload = () => {
-      const k = Math.min(1, MAX / Math.max(im.width, im.height)), c = document.createElement('canvas');
-      c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
-      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-      c.toBlob(b => b ? ok(b) : no(new Error('No se pudo procesar la imagen')), 'image/png');
-    };
-    im.onerror = () => no(new Error('Imagen no válida'));
-    im.src = src;
-  });
-}
-export async function uploadShieldImage(file) {
-  const u = URL.createObjectURL(file);
-  try { return await upload(await fit(u)); } finally { URL.revokeObjectURL(u); }
-}
+// Escudos de equipos: el recorte/zoom lo hace el usuario a mano (crop.js); aquí solo se sube el PNG ya recortado (400x400, con transparencia).
+export const uploadShieldBlob = blob => upload(blob);
 
 const isDataUrl = s => typeof s === 'string' && s.startsWith('data:');
 
