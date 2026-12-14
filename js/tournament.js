@@ -73,7 +73,7 @@ export function rankX(s,sc){const o={};rows(s,scopeM(s,sc)).forEach((r,i)=>o[r.f
 export function holders(s){const o={cats:{},world:null,league:null,cup:null,stars:{}};
  s.seasons.forEach(q=>{const e=q.evs||{};if(ty(s)=='boxing'){CATS.forEach(c=>{if(e[c]&&e[c].champ)o.cats[c]=e[c].champ});if(e.f16&&e.f16.champ)o.world=e.f16.champ}
   else{if(q.lg&&q.lg.champ)o.league=q.lg.champ;if(e.cup&&e.cup.champ){o.cup=e.cup.champ;o.stars[e.cup.champ]=(o.stars[e.cup.champ]||0)+1}}});return o}
-export const tt=(s,id)=>s.seasons.reduce((n,q)=>{const e=q.evs||{};return n+CATS.filter(c=>e[c]&&e[c].champ==id).length+(e.f16&&e.f16.champ==id)+(q.lg&&q.lg.champ==id)+(e.cup&&e.cup.champ==id)},0);
+export const tt=(s,id)=>s.seasons.reduce((n,q)=>{const e=q.evs||{};return n+CATS.filter(c=>e[c]&&e[c].champ==id).length+!!(e.f16&&e.f16.champ==id)+!!(q.lg&&q.lg.champ==id)+!!(e.cup&&e.cup.champ==id)},0);
 // Boxeo: tarjetas de 3 jueces (ja/jb) + KO ('a'|'b'|'') -> ganador, tipo (KO/UD/SD) y puntos; null si hay empate
 export function boxRes(ja,jb,ko){const v=ja.map((x,i)=>Math.sign(x-jb[i])),A=v.filter(x=>x>0).length,B=v.filter(x=>x<0).length;let w,k;
  if(ko){w=ko;k='KO'}else if(A==B)return null;else{w=A>B?'a':'b';k=Math.max(A,B)==3?'UD':'SD'}
