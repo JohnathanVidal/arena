@@ -1,11 +1,11 @@
 // Renderizado y eventos de la app (vistas, acciones, listeners). El estado vive aquí; la persistencia en db.js.
-import {last,fm,need,nextMatch,rname,stats,lastMain,podium,sh,needDraw,pct,rankMap,fstats,topOp,champOf,build,ty,CATS,mkEv,rows,seasonM,scopeM,rankX,seed,boxRes,fbRes,fixtures,chk,adv,holders,tt,cupPod,fstatsX,lastOf,jorn,victim,rival,zones} from './tournament.js?v=9';
-import {sync} from './db.js?v=9';
-import {COUNTRIES,countryName,norm} from './countries.js?v=9';
-import {parsePeople,downloadTemplate} from './excel.js?v=9';
-import {uploadFighterImage,uploadShieldBlob} from './cloudinary.js?v=9';
-import {cropShield} from './crop.js?v=9';
-import {logout as signOutUser} from './auth.js?v=9';
+import {last,fm,need,nextMatch,rname,stats,lastMain,podium,sh,needDraw,pct,rankMap,fstats,topOp,champOf,build,ty,CATS,mkEv,rows,seasonM,scopeM,rankX,seed,boxRes,fbRes,fixtures,chk,adv,holders,tt,cupPod,fstatsX,lastOf,jorn,victim,rival,zones} from './tournament.js?v=10';
+import {sync} from './db.js?v=10';
+import {COUNTRIES,countryName,norm} from './countries.js?v=10';
+import {parsePeople,downloadTemplate} from './excel.js?v=10';
+import {uploadFighterImage,uploadShieldBlob} from './cloudinary.js?v=10';
+import {cropShield} from './crop.js?v=10';
+import {logout as signOutUser} from './auth.js?v=10';
 let S={series:[],trash:[]},USER={name:''};export const setData=d=>{S=d};export const getData=()=>S;export const setUser=u=>{USER=u};
 const save=()=>sync(()=>S).then(ch=>{if(ch)render()});
 // Banderas (flagsapi.com); si una bandera no carga se quita sola. Sin país = sin bandera.
@@ -83,7 +83,7 @@ function fight(s,se){const RK=rankMap(s,se),m=se.bracket[V.fight.r][V.fight.i],A
 <div class="stage" key="${V.fight.r}-${V.fight.i}">${side(A,'a')}<div class="vs">VS</div>${side(B,'b')}</div>
 ${V.sel?`<div class="info"><div><h4>${esc(A.name)}</h4>${pn(A)}</div><div><h4>${esc(B.name)}</h4>${pn(B)}</div></div>
 <div class="card row"><span>Rounds del perdedor:</span>${Array.from({length:n},(_,i)=>`<button class="${V.low==i?'':'g'}" data-act="low" data-n="${i}">${i}</button>`).join('')}<button data-act="ok" style="margin-left:auto">Confirmar ganador</button></div>`:'<p class="mut" style="text-align:center">Toca a quien gana la pelea.</p>'}`}
-export function render(){MED=V.page=='s'&&V.tab!='f'&&V.tab!='h'?podium(cur()):{};let h;if(V.page=='home')h=home();else h=ser();$('#app').innerHTML=`<header><h1 data-act="home">Arena</h1><span class="mut who">${esc(USER.name)} · v9</span><button class="g" data-act="logout">Salir</button></header>`+h+(V.stat&&V.page=='s'&&cur()?modal(cur()):'');
+export function render(){MED=V.page=='s'&&V.tab!='f'&&V.tab!='h'?podium(cur()):{};let h;if(V.page=='home')h=home();else h=ser();$('#app').innerHTML=`<header><h1 data-act="home">Arena</h1><span class="mut who">${esc(USER.name)} · v10</span><button class="g" data-act="logout">Salir</button></header>`+h+(V.stat&&V.page=='s'&&cur()?modal(cur()):'');
  // Tabla de temporada: añadir columnas de rounds
  }
 function tables(s){if(!isM(s))return tablesX(s);const se=last(s),ch=champOf(s),st=stats(s,se);
@@ -189,8 +189,12 @@ const nameX=(s,f)=>`${ty(s)=='football'?eq(s,f,'sm')+' ':''}${flag(f)}${esc(f.na
 // Flechas de posición: ▲ subió / ▼ bajó / – igual, comparando con la tabla antes del último partido jugado (P = ids en orden previo; undefined = sin columna de flechas)
 const mvA=(P,id,i)=>{const j=P?P.indexOf(id):-1;return j<0||j==i?'<span style="color:#8a94b2">–</span>':j>i?'<span style="color:#3ddc84">▲</span>':'<span style="color:#ff4d4d">▼</span>'};
 const prv=(s,ms,flt)=>{const l=lastOf(s,ms);return l?flt(rows(s,ms.filter(m=>m!==l))).map(r=>r.f.id):null};
+// Fútbol: detalle de los títulos ganados (cuál es y en qué temporadas)
+function titles(s,id){const chip=(c,i,n,ts)=>ts.length?`<span class='bx ${c}'>${i} ${n}${ts.length>1?' ×'+ts.length:''} · ${ts.map(x=>'T'+x).join(', ')}</span>`:'';
+ const lg=s.seasons.filter(q=>q.lg&&q.lg.champ==id).map(q=>q.n),cp=s.seasons.filter(q=>q.evs&&q.evs.cup&&q.evs.cup.champ==id).map(q=>q.n);
+ return `<b>${tt(s,id)}</b>${lg.length+cp.length?'<div>'+chip('lg','⭐','Liga',lg)+chip('cup','🏆','Copa',cp)+'</div>':''}`}
 function tbl(s,R,gen,P,zc){const bx=ty(s)=='boxing',h=bx?['Pts','PG','PP','KO','Dif.']:['PJ','G','E','P','GF','GC','DG','Pts'];
- return `<table><tr><th>#</th><th>${bx?'Boxeador':'Equipo'}</th>${h.map(x=>`<th>${x}</th>`).join('')}${gen?'<th>Títulos</th>':''}</tr>${R.map((r,i)=>`<tr${zc&&zc(i)?` class='${zc(i)}'`:''}><td>${i+1}${P!==undefined?' '+mvA(P,r.f.id,i):''}</td><td>${nameX(s,r.f)}</td>${(bx?[`<b>${r.p}</b>`,r.w,r.l,r.ko,r.gf-r.ga]:[r.g,r.w,r.dr,r.l,r.gf,r.ga,r.gf-r.ga,`<b>${r.p}</b>`]).map(x=>`<td>${x}</td>`).join('')}${gen?`<td>${tt(s,r.f.id)}</td>`:''}</tr>`).join('')}</table>`}
+ return `<table><tr><th>#</th><th>${bx?'Boxeador':'Equipo'}</th>${h.map(x=>`<th>${x}</th>`).join('')}${gen?'<th>Títulos</th>':''}</tr>${R.map((r,i)=>`<tr${zc&&zc(i)?` class='${zc(i)}'`:''}><td>${i+1}${P!==undefined?' '+mvA(P,r.f.id,i):''}</td><td>${nameX(s,r.f)}</td>${(bx?[`<b>${r.p}</b>`,r.w,r.l,r.ko,r.gf-r.ga]:[r.g,r.w,r.dr,r.l,r.gf,r.ga,r.gf-r.ga,`<b>${r.p}</b>`]).map(x=>`<td>${x}</td>`).join('')}${gen?`<td>${bx?tt(s,r.f.id):titles(s,r.f.id)}</td>`:''}</tr>`).join('')}</table>`}
 function homeX(){const t=V.nt||'martial';
  return `<div class="card"><h3>Nueva serie</h3><div class="row"><input id="ns" placeholder="Nombre de la serie" value="${esc(V.nn||'')}" style="flex:1;min-width:180px"><select id="nt" data-nt="1" style="width:auto"><option value="martial" ${t=='martial'?'selected':''}>🥋 Artes Marciales</option><option value="boxing" ${t=='boxing'?'selected':''}>🥊 Boxeo</option><option value="football" ${t=='football'?'selected':''}>⚽ Fútbol</option></select>${t=='martial'?`<select id="nr" style="width:auto"><option value="1">1 round</option><option value="3" selected>Mejor de 3</option><option value="5">Mejor de 5</option></select>`:t=='football'?`<select id="nf" style="width:auto"><option value="league2">Liga (ida y vuelta) + Copa</option><option value="league1">Liga (solo ida) + Copa</option><option value="cup">Solo Copa</option></select>`:''}<button data-act="newS">Crear</button></div></div>`}
 function seriesCard(s){const c=isM(s)?champOf(s):(ty(s)=='boxing'?holders(s).world:holders(s).cup||holders(s).league),u={martial:'peleadores',boxing:'boxeadores',football:'equipos'}[ty(s)];

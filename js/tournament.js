@@ -60,7 +60,8 @@ export function adv(e,r,i,m){if(e.po&&r==0)return;if(r+1<e.bracket.length)e.brac
 // Ámbitos: 'cat:Bitweight' | 'all' (boxeo, sin el torneo de los 16) | 'fb' (fútbol: liga si la hay, si no copa)
 export const evM=(e,skipPO=true)=>((e&&e.bracket)||[]).flatMap((rd,i)=>skipPO&&e.po&&i==0?[]:rd.filter(m=>m.w));
 export const seasonM=(s,q,sc)=>ty(s)=='football'?(q.lg?q.lg.fx.filter(m=>m.done):evM(q.evs&&q.evs.cup)):CATS.filter(c=>sc=='all'||sc=='cat:'+c).flatMap(c=>evM(q.evs&&q.evs[c]));
-export const scopeM=(s,sc)=>s.seasons.flatMap(q=>seasonM(s,q,sc));
+// Tabla general de fútbol: TODOS los partidos jugados (liga fase 1, cuadrangulares, final, ascenso/descenso y copa con sus play-offs)
+export const scopeM=(s,sc)=>s.seasons.flatMap(q=>ty(s)=='football'?[...lgAll(q).filter(m=>m.done),...evM(q.evs&&q.evs.cup,false)]:seasonM(s,q,sc));
 // Tabla genérica: p = puntos, gf/ga = a favor/en contra (goles o puntos de tarjetas), g = partidos, w/dr/l, ko
 export const cmpX=(a,b)=>b.p-a.p||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf;
 export function gst(s,ms,ext){const o={};s.fighters.concat(ext||[]).forEach(f=>o[f.id]={p:0,gf:0,ga:0,g:0,w:0,dr:0,l:0,ko:0});
