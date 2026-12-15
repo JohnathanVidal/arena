@@ -81,3 +81,35 @@ tr.zr td{background:#ff4d4d22}tr.zr td:first-child{box-shadow:inset 3px 0 #ff4d4
 .leg{margin:8px 0 0;font-size:14px}.fz{color:#3ddc84}
 .crop canvas{display:block;width:min(320px,100%);aspect-ratio:1;margin:12px auto;border:1px solid var(--line);border-radius:6px;touch-action:none;cursor:grab;background:repeating-conic-gradient(#2a3350 0 25%,#1a2036 0 50%) 0 0/20px 20px}
 .crop input[type=range]{flex:1;width:auto;padding:0}
+
+/* v11: marcador con flechas y tablas completas en celular */
+.stp button{display:none}
+@media(max-width:640px),(pointer:coarse){
+.jg.gol{grid-template-columns:1fr 1fr;gap:8px 12px;text-align:center}
+.jg.gol>span{display:none}
+.jg.gol>b{font:italic 900 19px/1.15 'Barlow Condensed',sans-serif;text-transform:uppercase;align-self:end;overflow-wrap:anywhere}
+.stp{display:grid;gap:8px;width:100%;max-width:220px;justify-self:center}
+.stp button{display:block;transform:none;height:54px;font-style:normal;font-size:22px;border-radius:12px;touch-action:manipulation;user-select:none}
+.stp button[data-d="-1"]{background:var(--ink);border:1px solid var(--line);color:var(--mut)}
+.stp button:active{filter:brightness(1.35)}
+.stp input{height:84px;border-radius:12px;text-align:center;font:italic 900 56px 'Barlow Condensed',sans-serif;background:var(--ink);appearance:textfield;-moz-appearance:textfield}
+.stp input::-webkit-inner-spin-button,.stp input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+button[data-act="okX"]{width:100%;transform:none;border-radius:12px;min-height:52px}
+select{min-height:48px}
+}
+@media(max-width:640px){
+#app{padding:10px}.card{padding:10px}
+table{font-size:14px}th,td{padding:7px 3px}
+/* cada equipo: nombre arriba y sus números abajo, alineados con el encabezado */
+table.lt,.lt tbody{display:block;width:100%}
+.lt tr{display:grid;grid-template-columns:34px repeat(var(--n),minmax(0,1fr));border-bottom:1px solid var(--line)}
+.lt th,.lt td{border:0;text-align:center;padding:4px 0;min-width:0}
+.lt tr>:first-child{grid-column:1;grid-row:1/span 2;align-self:stretch;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.lt th:nth-child(2),.lt th.ti{display:none}
+.lt tr:first-child>:first-child{grid-row:1}
+.lt td.eq{grid-column:2/-1;text-align:left;padding:8px 0 2px 4px;font-weight:600;font-size:15px;overflow-wrap:anywhere}
+.lt td.eq .shd{display:inline-block;vertical-align:middle;width:24px;height:24px;margin-right:4px}
+.lt td:nth-child(3){color:var(--gold);font-size:17px}
+.lt th:nth-child(3){color:var(--gold)}
+.lt td.ti{grid-column:2/-1;text-align:left;padding:0 0 6px 4px;font-size:13px}
+}
