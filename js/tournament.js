@@ -99,9 +99,12 @@ export function lastOf(s,ms){const sn=new Map();s.seasons.forEach(q=>[...lgAll(q
 export const lgAll=q=>{const l=q.lg;return l?[...l.fx,...(l.gr||[]).flatMap(g=>g.fx),...(l.fin?[l.fin]:[]),...(q.rel&&q.rel.fx?q.rel.fx:[])]:[]};
 // Zonas de la tabla de la fase 1: L = clasifican a Liga (verde), C = hasta aquí juegan Copa (amarillo), R = últimos que juegan ascenso/descenso (rojo)
 export const zones=n=>{const R=Math.max(0,Math.min(3,n-8));return{L:Math.min(8,n),C:Math.min(16,n-R),R}};
+// Torneo de los 16: top 3 de cada categoría en la tabla de ESTA temporada + el mejor 4º puesto
+export function f16Ids(s,q){const T=CATS.filter(c=>q.evs[c]).map(c=>rows(s,seasonM(s,q,'cat:'+c)).filter(r=>r.f.cat==c));
+ const w=T.flatMap(t=>t[3]?[t[3]]:[]).sort(cmpX)[0];return T.flatMap(t=>t.slice(0,3)).concat(w||[]).sort(cmpX).map(r=>r.f.id)}
 // Encadena fases automáticas: boxeo -> torneo de los 16 al cerrar las categorías; fútbol -> fases de la liga
 export function chk(s){const q=last(s);
- if(ty(s)=='boxing'&&q.evs){const cs=CATS.filter(c=>q.evs[c]);if(cs.length&&cs.every(c=>q.evs[c].champ)&&!q.evs.f16){const rk=rows(s,scopeM(s,'all')).filter(r=>cs.includes(r.f.cat)).slice(0,16).map(r=>r.f.id);if(rk.length>1)q.evs.f16=mkEv(rk)}}
+ if(ty(s)=='boxing'&&q.evs){const cs=CATS.filter(c=>q.evs[c]);if(cs.length&&cs.every(c=>q.evs[c].champ)&&!q.evs.f16){const rk=f16Ids(s,q);if(rk.length>1)q.evs.f16=mkEv(rk)}}
  if(ty(s)=='football'&&q.lg){const l=q.lg;
   if(!l.v){if(!l.champ&&l.fx.every(m=>m.done)){const rk=rows(s,seasonM(s,q)).map(r=>r.f.id);l.champ=rk[0];q.evs.cup=mkEv(rk.slice(0,8))}return}   // ligas antiguas: sin cambios
   if(!l.p2&&l.fx.every(m=>m.done)){const rk=rows(s,seasonM(s,q)).map(r=>r.f.id),n=rk.length,z=zones(n);l.p2=1;l.rk=rk;

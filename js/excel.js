@@ -1,6 +1,6 @@
 // Importación y plantillas Excel. Columnas según el deporte (ver TEMPLATES).
 import { findCode, norm } from './countries.js?v=11';
-import { CATS } from './tournament.js?v=11';
+import { CATS } from './tournament.js?v=13';
 
 // Encabezados y filas de ejemplo de la plantilla de cada deporte.
 export const TEMPLATES = {
